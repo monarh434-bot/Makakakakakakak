@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>RoomCrypt Pro</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root{
+      --bg1:#081120; --bg2:#111d34; --card:rgba(255,255,255,.08); --card2:rgba(255,255,255,.12);
+      --text:#f8fbff; --muted:rgba(240,245,255,.72); --border:rgba(255,255,255,.12);
+      --blue:#4f7dff; --cyan:#1cc7ff; --violet:#8d67ff; --green:#29d17f; --danger:#ff6b7d;
+      --shadow:0 24px 70px rgba(0,0,0,.35);
+      --radius:28px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:radial-gradient(circle at top,#243a70 0,#10192c 30%,#060b14 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text)}
+    body{min-height:100vh}
+    .shell{max-width:980px;margin:0 auto;min-height:100vh;padding:16px;display:flex;align-items:stretch}
+    .app{width:100%;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:34px;box-shadow:var(--shadow);overflow:hidden}
+    .topbar{padding:18px 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(79,125,255,.26),rgba(141,103,255,.18),rgba(28,199,255,.16))}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-weight:900;font-size:24px;box-shadow:0 12px 30px rgba(92,102,255,.35)}
+    .brand h1{margin:0;font-size:29px;line-height:1;font-weight:850;letter-spacing:-.03em}
+    .brand p{margin:6px 0 0;color:var(--muted);font-size:14px}
+    .top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:12px 14px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid var(--border);font-weight:700}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
+    .clock{min-width:110px;justify-content:center}
+    .main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 116px)}
+    .sidebar{border-right:1px solid var(--border);padding:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02))}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+    .panel-title h2{margin:0;font-size:24px}
+    .muted{color:var(--muted)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+    .status{margin-bottom:14px;font-size:15px;line-height:1.45}
+    .status.ok{border-color:rgba(41,209,127,.35);background:rgba(41,209,127,.12);color:#e1ffef}
+    .status.warn{border-color:rgba(255,107,125,.35);background:rgba(255,107,125,.1);color:#ffd5dc}
+    .field{margin-bottom:12px}
+    .field label{display:block;margin:0 0 8px;font-weight:700;color:#eef4ff}
+    .input-wrap{position:relative}
+    input,textarea{width:100%;border:none;outline:none;border-radius:20px;padding:16px 16px;background:rgba(255,255,255,.10);border:1px solid var(--border);color:var(--text);font-size:16px}
+    textarea{resize:none;min-height:100px}
+    input::placeholder,textarea::placeholder{color:rgba(255,255,255,.38)}
+    .inline-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:8px 10px;font-weight:700;font-size:12px}
+    .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+    button{border:none;cursor:pointer;color:#fff;font-weight:800;border-radius:20px;padding:15px 16px;font-size:16px;transition:.18s ease;touch-action:manipulation}
+    button:active{transform:scale(.985)}
+    .primary{background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:0 14px 30px rgba(79,125,255,.3)}
+    .secondary{background:linear-gradient(135deg,#00b4ff,var(--cyan));box-shadow:0 14px 30px rgba(0,180,255,.25)}
+    .ghost{background:rgba(255,255,255,.10);border:1px solid var(--border)}
+    .danger{background:linear-gradient(135deg,#ff5d7c,#ff8743)}
+    .tiny{padding:10px 12px;font-size:13px;border-radius:14px;font-weight:700}
+    .rooms{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 390px);overflow:auto;padding-right:4px}
+    .room-item{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:22px;padding:14px;cursor:pointer}
+    .room-item.active{outline:2px solid rgba(110,142,255,.65);background:rgba(85,102,255,.14)}
+    .room-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .room-name{font-size:18px;font-weight:850;letter-spacing:-.02em}
+    .room-time{font-size:12px;color:var(--muted);white-space:nowrap}
+    .room-sub{margin-top:6px;color:var(--muted);font-size:14px;line-height:1.35}
+    .workspace{display:flex;flex-direction:column;min-width:0}
+    .chat-head{padding:18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+    .chat-main-title{font-size:24px;font-weight:850;letter-spacing:-.03em}
+    .chat-sub{margin-top:4px;color:var(--muted);font-size:14px}
+    .chat-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01))}
+    .empty{margin:auto;max-width:440px;text-align:center;padding:26px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);line-height:1.5}
+    .day-sep{align-self:center;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.09);font-size:12px;color:var(--muted);border:1px solid var(--border)}
+    .msg{max-width:min(78%,560px);display:flex;flex-direction:column;gap:8px}
+    .msg.me{align-self:flex-end;align-items:flex-end}
+    .msg.other{align-self:flex-start;align-items:flex-start}
+    .bubble{border-radius:24px;padding:14px 16px;border:1px solid var(--border);box-shadow:0 12px 28px rgba(0,0,0,.14)}
+    .msg.me .bubble{background:linear-gradient(135deg,rgba(79,125,255,.42),rgba(141,103,255,.36))}
+    .msg.other .bubble{background:rgba(255,255,255,.09)}
+    .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 6px}
+    .cipher{font-size:13px;color:rgba(255,255,255,.72);word-break:break-word;line-height:1.45}
+    .plain{margin-top:10px;padding:12px 13px;background:rgba(41,209,127,.12);border:1px solid rgba(41,209,127,.25);border-radius:16px;color:#e9fff3;display:none;white-space:pre-wrap;word-break:break-word}
+    .msg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .composer{padding:16px 18px 20px;border-top:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.02))}
+    .reply-box{display:none;margin-bottom:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--border);font-size:14px;color:var(--muted)}
+    .composer-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+    .stack{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .footer-hint{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.45}
+    .hidden{display:none!important}
+    @media (max-width: 920px){
+      .shell{padding:0}.app{border-radius:0;min-height:100vh}.main{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid var(--border)}
+      .rooms{max-height:unset}.workspace{min-height:55vh}.chat-head{position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">RC</div>
+        <div>
+          <h1>RoomCrypt Pro</h1>
+          <p>Крутой онлайн-мессенджер без смены логики: комнаты, общий AES-пароль, Supabase realtime.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="pill"><span class="dot"></span><span id="heroStatus">Проверка...</span></div>
+        <div class="pill clock" id="clock">--:--:--</div>
+      </div>
+    </div>
+
+    <div class="main">
+      <aside class="sidebar">
+        <div id="statusBox" class="card status">Проверка настроек...</div>
+        <div id="errorBox" class="card status warn hidden"></div>
+
+        <div class="panel-title">
+          <h2>Комнаты</h2>
+          <button id="generateRoomBtn" class="tiny ghost" type="button">Сгенерировать</button>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label for="nameInput">Твоё имя</label>
+            <input id="nameInput" placeholder="Например: Alex">
+          </div>
+          <div class="field">
+            <label for="roomInput">Room ID</label>
+            <div class="input-wrap">
+              <input id="roomInput" placeholder="Например: family-2026">
+              <button id="pasteRoomBtn" class="inline-btn" type="button">Вставить</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="passwordInput">AES-пароль комнаты</label>
+            <div class="input-wrap">
+              <input id="passwordInput" type="password" placeholder="Один и тот же у всех участников">
+              <button id="togglePasswordBtn" class="inline-btn" type="button">Показать</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="generatePasswordBtn" class="secondary" type="button">Сильный пароль</button>
+            <button id="joinBtn" class="primary" type="button">Зайти</button>
+          </div>
+          <div class="footer-hint">Оба участника вводят одинаковые <b>Room ID</b> и <b>AES-пароль</b>.</div>
+        </div>
+
+        <div class="panel-title" style="margin-top:16px">
+          <div class="muted" id="roomsState">Последние комнаты</div>
+          <button id="clearRoomsBtn" class="tiny ghost" type="button">Очистить</button>
+        </div>
+        <div id="roomsList" class="rooms"></div>
+      </aside>
+
+      <section class="workspace">
+        <div class="chat-head">
+          <div>
+            <div class="chat-main-title" id="chatTitle">Выбери комнату</div>
+            <div class="chat-sub" id="chatSub">После входа здесь появится переписка.</div>
+          </div>
+          <div class="chat-actions">
+            <button id="copyRoomBtn" class="tiny ghost" type="button">Код комнаты</button>
+            <button id="copyPasswordBtn" class="tiny ghost" type="button">Пароль</button>
+            <button id="leaveBtn" class="tiny danger" type="button">Выйти</button>
+          </div>
+        </div>
+
+        <div id="messages" class="messages">
+          <div class="empty">Здесь будет чат. Слева введи имя, Room ID и AES-пароль, потом нажми <b>Зайти</b>.</div>
+        </div>
+
+        <div class="composer">
+          <div id="replyBox" class="reply-box"></div>
+          <div class="composer-row">
+            <textarea id="messageInput" placeholder="Напиши сообщение..."></textarea>
+            <button id="sendBtn" class="primary" type="button">Отправить</button>
+          </div>
+          <div class="stack">
+            <button id="scrollBottomBtn" class="tiny ghost" type="button">Вниз</button>
+            <button id="refreshBtn" class="tiny ghost" type="button">Обновить</button>
+            <button id="copyCipherBtn" class="tiny ghost" type="button">Копировать последнее</button>
+          </div>
+          <div id="chatHint" class="footer-hint">Ожидание подключения...</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./app.js" defer></script>
+</body>
+</html>
